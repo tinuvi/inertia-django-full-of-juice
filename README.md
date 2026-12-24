@@ -51,6 +51,8 @@ Everything this adapter speaks, with the **recommended approach** and the **E2E 
 
 ### Backend
 
+Requires Python 3.14+ and Django 5.2.11+ (Django 6.x included).
+
 Install the following python package via pip
 
 ```bash

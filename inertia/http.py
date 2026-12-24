@@ -26,12 +26,6 @@ try:
 except ImportError:
     requests = None  # type: ignore[assignment]
 
-# Every way the SSR render call itself can fail — see the ``except`` in
-# ``build_first_load_context_and_template``. A named tuple rather than an inline
-# one: ruff's py314 target would rewrite ``except (A, B):`` to PEP 758's
-# ``except A, B:``, a SyntaxError on the Python 3.12/3.13 the package supports.
-_SSR_RENDER_ERRORS = (OSError, ValueError, OverflowError, RecursionError)
-
 _logger = logging.getLogger("inertia_django_full_of_juice")
 
 P = ParamSpec("P")
@@ -702,7 +696,7 @@ class BaseInertiaResponseMixin:
             # ``HttpGateway::dispatch`` catches ``Exception`` (re-throwing only
             # ``StrayRequestException`` and ``SsrException``); PHP has no
             # deadline that can interrupt the HTTP call this way.
-            except _SSR_RENDER_ERRORS:
+            except OSError, ValueError, OverflowError, RecursionError:
                 _logger.exception("SSR render request failed")
             else:
                 # A successful answer is only usable when it carries rendered

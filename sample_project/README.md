@@ -4,7 +4,7 @@ Thin Django + React app that exercises the features of `inertia-django-full-of-j
 
 ## Requirements
 
-- Python 3.12+
+- Python 3.14+
 - Node 20+
 
 ## Backend

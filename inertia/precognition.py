@@ -55,13 +55,6 @@ PRECOGNITION_SUCCESS_HEADER = "Precognition-Success"
 # (structured suffixes like ``application/vnd.api+json`` count as JSON).
 _JSON_CONTENT_TYPE_RE = re.compile(r"^application/(.+\+)?json")
 
-# Unreadable-envelope failures from ``_parse_request_data``: JSONDecodeError
-# is a ValueError subclass; MultiPartParserError is a corrupt multipart
-# envelope. Kept as a named tuple constant (not an inline except-tuple) so
-# the py314-targeting formatter can never rewrite the except clause into
-# PEP 758 syntax, which is invalid on the supported Python ^3.12.
-_MALFORMED_BODY_ERRORS = (ValueError, MultiPartParserError)
-
 
 def is_precognitive(request: HttpRequest) -> bool:
     """Mirrors Laravel's ``Request::isAttemptingPrecognition()`` (exact match)."""
@@ -147,10 +140,11 @@ def _handle_precognitive_request(
 ) -> HttpResponse:
     try:
         data, files = _parse_request_data(request)
-    # The body is unreadable either way, so this answers with OUR JSON 400 —
-    # keeping the ``Precognition: true`` echo the client hard-requires —
-    # instead of Django's HTML 400 without it.
-    except _MALFORMED_BODY_ERRORS:
+    # JSONDecodeError is a ValueError subclass; MultiPartParserError is a corrupt
+    # multipart envelope. The body is unreadable either way, so this answers
+    # with OUR JSON 400 — keeping the ``Precognition: true`` echo the client
+    # hard-requires — instead of Django's HTML 400 without it.
+    except ValueError, MultiPartParserError:
         _logger.warning(
             "precognition: malformed %s body on %s %s",
             request.content_type,
